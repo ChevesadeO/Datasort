@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- ── Stat Cards ──────────────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="ds-card ds-card-accent">
+      <div class="d-flex align-items-start justify-content-between mb-3">
+        <div class="card-title-sm">Total de Registros</div>
+        <div class="stat-icon stat-icon-cyan"><i class="bi bi-database"></i></div>
+      </div>
+      <div class="stat-value">{{ stats.total | default(0) }}</div>
+      <div class="text-ds-muted mt-1" style="font-size:.8rem">productos en catálogo</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="ds-card">
+      <div class="d-flex align-items-start justify-content-between mb-3">
+        <div class="card-title-sm">Categorías</div>
+        <div class="stat-icon stat-icon-purple"><i class="bi bi-tags"></i></div>
+      </div>
+      <div class="stat-value">{{ stats.categories | default(0) }}</div>
+      <div class="text-ds-muted mt-1" style="font-size:.8rem">tipos de producto</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="ds-card">
+      <div class="d-flex align-items-start justify-content-between mb-3">
+        <div class="card-title-sm">Stock Total</div>
+        <div class="stat-icon stat-icon-green"><i class="bi bi-boxes"></i></div>
+      </div>
+      <div class="stat-value">{{ "{:,}".format(stats.total_stock | default(0)) }}</div>
+      <div class="text-ds-muted mt-1" style="font-size:.8rem">unidades disponibles</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="ds-card">
+      <div class="d-flex align-items-start justify-content-between mb-3">
+        <div class="card-title-sm">Precio Promedio</div>
+        <div class="stat-icon stat-icon-amber"><i class="bi bi-currency-dollar"></i></div>
+      </div>
+      <div class="stat-value">${{ "%.0f"|format(stats.avg_price | default(0)) }}</div>
+      <div class="text-ds-muted mt-1" style="font-size:.8rem">USD por producto</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Acciones rápidas + Info ──────────────────────────────────── -->
+<div class="row g-3 mb-4">
+  <!-- Acciones -->
+  <div class="col-lg-5">
+    <div class="ds-card h-100">
+      <div class="card-title-sm mb-3">Acciones Rápidas</div>
+      <div class="d-flex flex-column gap-2">
+
+        <button class="btn-ds-primary d-flex align-items-center gap-2 justify-content-center"
+                onclick="openLoadData()">
+          <i class="bi bi-lightning-charge"></i>
+          Generar Datos de Prueba
+        </button>
+
+        <button class="btn-ds-outline d-flex align-items-center gap-2 justify-content-center"
+                onclick="openSortPanel()">
+          <i class="bi bi-sort-down"></i>
+          Ordenar Catálogo
+        </button>
+
+        <button class="btn-ds-outline d-flex align-items-center gap-2 justify-content-center"
+                onclick="openBenchmark()">
+          <i class="bi bi-speedometer2"></i>
+          Análisis de Rendimiento
+        </button>
+
+        <a href="/records" class="btn-ds-ghost d-flex align-items-center gap-2 justify-content-center text-decoration-none">
+          <i class="bi bi-table"></i>
+          Ver Catálogo Completo
+        </a>
+
+        <a href="/search" class="btn-ds-outline d-flex align-items-center gap-2 justify-content-center text-decoration-none">
+          <i class="bi bi-search"></i>
+          Algoritmos de Búsqueda
+        </a>
+
+        <button class="btn-ds-ghost d-flex align-items-center gap-2 justify-content-center"
+                onclick="openNewRecord()">
+          <i class="bi bi-plus-circle"></i>
+          Agregar Producto Manual
+        </button>
+
+        <a href="/export/csv" class="btn-ds-ghost d-flex align-items-center gap-2 justify-content-center text-decoration-none">
+          <i class="bi bi-filetype-csv"></i>
+          Exportar a CSV
+        </a>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Algoritmos info -->
+  <div class="col-lg-7">
+    <div class="ds-card h-100">
+      <div class="card-title-sm mb-3">Algoritmos — Fase 1 &amp; 2 · Complejidad Big O</div>
+      <div class="row g-2">
+        <div class="col-6">
+          <div style="background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px;">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span style="width:8px;height:8px;background:#00d4ff;border-radius:50%;display:inline-block"></span>
+              <span style="font-weight:600; font-size:.875rem">Inserción</span>
+            </div>
+            <div class="font-mono" style="font-size:.72rem; color:var(--text-muted)">
+              Mejor: <span style="color:var(--success)">O(n)</span><br>
+              Promedio: <span style="color:var(--warning)">O(n²)</span><br>
+              Peor: <span style="color:var(--danger)">O(n²)</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div style="background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px;">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span style="width:8px;height:8px;background:#7c3aed;border-radius:50%;display:inline-block"></span>
+              <span style="font-weight:600; font-size:.875rem">Burbuja</span>
+            </div>
+            <div class="font-mono" style="font-size:.72rem; color:var(--text-muted)">
+              Mejor: <span style="color:var(--success)">O(n)</span><br>
+              Promedio: <span style="color:var(--warning)">O(n²)</span><br>
+              Peor: <span style="color:var(--danger)">O(n²)</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div style="background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px;">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span style="width:8px;height:8px;background:#10b981;border-radius:50%;display:inline-block"></span>
+              <span style="font-weight:600; font-size:.875rem">Quicksort</span>
+            </div>
+            <div class="font-mono" style="font-size:.72rem; color:var(--text-muted)">
+              Mejor: <span style="color:var(--success)">O(n log n)</span><br>
+              Promedio: <span style="color:var(--success)">O(n log n)</span><br>
+              Peor: <span style="color:var(--danger)">O(n²)</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div style="background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px;">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span style="width:8px;height:8px;background:#f59e0b;border-radius:50%;display:inline-block"></span>
+              <span style="font-weight:600; font-size:.875rem">Heapsort</span>
+            </div>
+            <div class="font-mono" style="font-size:.72rem; color:var(--text-muted)">
+              Mejor: <span style="color:var(--success)">O(n log n)</span><br>
+              Promedio: <span style="color:var(--success)">O(n log n)</span><br>
+              Peor: <span style="color:var(--success)">O(n log n)</span>
+            </div>
+          </div>
+        </div>
+        <!-- Phase 2 -->
+        <div class="col-12" style="margin-top:4px">
+          <div style="background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--radius); padding:10px 14px;">
+            <div style="font-size:.65rem; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Fase 2 — Búsqueda</div>
+            <div class="row g-2">
+              <div class="col-3" style="font-size:.75rem; color:var(--text-muted)">
+                <span style="color:#00d4ff; font-weight:600">Secuencial</span><br>
+                <span class="font-mono" style="font-size:.68rem">O(n)</span>
+              </div>
+              <div class="col-3" style="font-size:.75rem; color:var(--text-muted)">
+                <span style="color:#7c3aed; font-weight:600">Binaria</span><br>
+                <span class="font-mono" style="font-size:.68rem">O(log n)</span>
+              </div>
+              <div class="col-3" style="font-size:.75rem; color:var(--text-muted)">
+                <span style="color:#10b981; font-weight:600">Directa</span><br>
+                <span class="font-mono" style="font-size:.68rem">O(n·m)</span>
+              </div>
+              <div class="col-3" style="font-size:.75rem; color:var(--text-muted)">
+                <span style="color:#f59e0b; font-weight:600">KMP</span><br>
+                <span class="font-mono" style="font-size:.68rem">O(n+m)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Últimos registros ─────────────────────────────────────────── -->
+{% if recent %}
+<div class="ds-card">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div class="card-title-sm">Últimos Registros Cargados</div>
+    <a href="/records" class="btn-ds-ghost" style="font-size:.78rem">Ver todos <i class="bi bi-arrow-right ms-1"></i></a>
+  </div>
+  <div style="overflow-x:auto">
+    <table class="ds-table">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Nombre</th>
+          <th>Categoría</th>
+          <th>Cantidad</th>
+          <th>Precio</th>
+          <th>Fecha</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in recent %}
+        <tr>
+          <td><span class="code-badge">{{ r.codigo }}</span></td>
+          <td style="max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ r.nombre }}</td>
+          <td><span class="cat-badge">{{ r.categoria }}</span></td>
+          <td class="font-mono">{{ r.cantidad }}</td>
+          <td class="font-mono" style="color:var(--success)">${{ "%.2f"|format(r.precio) }}</td>
+          <td class="font-mono text-ds-muted">{{ r.fecha }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="ds-card" style="text-align:center; padding:60px 24px;">
+  <i class="bi bi-inbox" style="font-size:3rem; color:var(--text-muted)"></i>
+  <div style="font-size:1.1rem; font-weight:600; margin-top:16px;">Catálogo vacío</div>
+  <div class="text-ds-muted mt-2 mb-4">Genera datos de prueba para comenzar a trabajar.</div>
+  <button class="btn-ds-primary" onclick="openLoadData()">
+    <i class="bi bi-lightning-charge me-2"></i>Generar Datos de Prueba
+  </button>
+</div>
+{% endif %}
+
+{% endblock %}

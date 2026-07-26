@@ -1,0 +1,819 @@
+{% extends "base.html" %}
+{% block title %}Búsquedas{% endblock %}
+{% block page_title %}Algoritmos de Búsqueda{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── Tabs de algoritmo ───────────────────────────────────────── */
+  .algo-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:20px; }
+
+  .algo-tab {
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-surface);
+    color: var(--text-muted);
+    font-size: .875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .18s;
+    font-family: var(--font-display);
+    display: flex; align-items:center; gap:8px;
+  }
+  .algo-tab:hover { border-color: rgba(255,255,255,.15); color:var(--text-primary); }
+  .algo-tab.active {
+    background: var(--accent-glow);
+    border-color: var(--border-accent);
+    color: var(--accent);
+  }
+  .algo-tab .complexity {
+    font-family: var(--font-mono);
+    font-size: .68rem;
+    opacity: .7;
+  }
+
+  /* ── Panel de algoritmo ──────────────────────────────────────── */
+  .algo-panel { display:none; }
+  .algo-panel.active { display:block; }
+
+  /* ── Result card ─────────────────────────────────────────────── */
+  .result-header {
+    display: flex; align-items:center; justify-content:space-between;
+    padding: 14px 20px;
+    background: var(--bg-surface);
+    border-radius: var(--radius) var(--radius) 0 0;
+    border: 1px solid var(--border);
+    border-bottom: none;
+  }
+  .result-body {
+    border: 1px solid var(--border);
+    border-radius: 0 0 var(--radius) var(--radius);
+    overflow: hidden;
+  }
+  .result-empty {
+    padding: 40px;
+    text-align: center;
+    color: var(--text-muted);
+  }
+
+  /* ── LPS visualizer ──────────────────────────────────────────── */
+  .lps-wrap {
+    display: flex; gap:4px; flex-wrap:wrap; margin-top:8px;
+  }
+  .lps-cell {
+    text-align:center;
+    min-width: 36px;
+  }
+  .lps-char {
+    background: var(--bg-hover);
+    border: 1px solid var(--border);
+    border-radius: 5px 5px 0 0;
+    padding: 4px 6px;
+    font-family: var(--font-mono);
+    font-size: .8rem;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .lps-val {
+    background: rgba(124,58,237,.15);
+    border: 1px solid rgba(124,58,237,.3);
+    border-radius: 0 0 5px 5px;
+    padding: 3px 6px;
+    font-family: var(--font-mono);
+    font-size: .75rem;
+    color: #a78bfa;
+  }
+
+  /* ── Benchmark bar chart ─────────────────────────────────────── */
+  .bench-algo-bar { margin-bottom:16px; }
+  .bench-algo-label {
+    font-size:.8rem; font-weight:600; margin-bottom:4px;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .bar-track {
+    height:28px; background:var(--border); border-radius:6px; overflow:hidden;
+  }
+  .bar-fill {
+    height:100%; border-radius:6px;
+    display:flex; align-items:center; padding-left:10px;
+    font-family:var(--font-mono); font-size:.75rem; font-weight:700; color:#000;
+    transition: width .6s ease;
+  }
+
+  /* ── Before/after snippet ────────────────────────────────────── */
+  .snippet {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    font-family: var(--font-mono);
+    font-size: .75rem;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .snippet-row { padding:3px 0; border-bottom:1px solid var(--border); color:var(--text-muted); }
+  .snippet-row:last-child { border:none; }
+  .snippet-row .idx  { color:var(--accent); margin-right:6px; }
+  .snippet-row .code { color:var(--text-primary); margin-right:6px; }
+  .snippet-row .val  { color:#a78bfa; }
+  .snippet-row .hit  { color:var(--success); font-weight:700; }
+
+  /* ── Mode toggle ─────────────────────────────────────────────── */
+  .mode-toggle { display:flex; gap:6px; }
+  .mode-btn {
+    padding:6px 14px; border-radius:6px;
+    border:1px solid var(--border); background:var(--bg-surface);
+    color:var(--text-muted); font-size:.8rem; cursor:pointer;
+    transition:all .15s; font-family:var(--font-display); font-weight:500;
+  }
+  .mode-btn.active {
+    border-color:var(--border-accent); color:var(--accent); background:var(--accent-glow);
+  }
+
+  .range-group { display:flex; gap:10px; align-items:center; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Tabs de selección de algoritmo ────────────────────────────── -->
+<div class="algo-tabs">
+  <button class="algo-tab active" onclick="switchTab('sequential')">
+    <i class="bi bi-list-ol"></i>
+    Secuencial
+    <span class="complexity">O(n)</span>
+  </button>
+  <button class="algo-tab" onclick="switchTab('binary')">
+    <i class="bi bi-intersect"></i>
+    Binaria
+    <span class="complexity">O(log n)</span>
+  </button>
+  <button class="algo-tab" onclick="switchTab('direct')">
+    <i class="bi bi-search"></i>
+    Directa de Cadena
+    <span class="complexity">O(n·m)</span>
+  </button>
+  <button class="algo-tab" onclick="switchTab('kmp')">
+    <i class="bi bi-lightning-charge"></i>
+    KMP
+    <span class="complexity">O(n+m)</span>
+  </button>
+  <button class="algo-tab" onclick="switchTab('searchbench')">
+    <i class="bi bi-speedometer2"></i>
+    Benchmark
+    <span class="complexity">Directa vs KMP</span>
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     PANEL 1 — BÚSQUEDA SECUENCIAL
+══════════════════════════════════════════════════════════════════ -->
+<div class="algo-panel active" id="panel-sequential">
+  <div class="row g-3">
+
+    <!-- Controles -->
+    <div class="col-lg-4">
+      <div class="ds-card h-100">
+        <div class="card-title-sm mb-3">Búsqueda Secuencial</div>
+        <p style="font-size:.82rem; color:var(--text-muted); margin-bottom:16px;">
+          Recorre <em>todos</em> los registros uno a uno. No requiere que los datos
+          estén ordenados. Retorna todas las coincidencias encontradas.
+        </p>
+
+        <!-- Modo: texto o rango -->
+        <div class="form-label-ds mb-2">Modo de búsqueda</div>
+        <div class="mode-toggle mb-3">
+          <button class="mode-btn active" onclick="setSeqMode('text', this)">
+            <i class="bi bi-fonts me-1"></i>Texto
+          </button>
+          <button class="mode-btn" onclick="setSeqMode('range', this)">
+            <i class="bi bi-sliders me-1"></i>Rango Numérico
+          </button>
+        </div>
+
+        <!-- Modo texto -->
+        <div id="seqTextForm">
+          <div class="mb-3">
+            <div class="form-label-ds">Campo a buscar</div>
+            <select id="seqField" class="form-select-ds w-100">
+              <option value="codigo">Código</option>
+              <option value="nombre" selected>Nombre</option>
+              <option value="categoria">Categoría</option>
+              <option value="descripcion">Descripción</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <div class="form-label-ds">Valor a buscar</div>
+            <input type="text" id="seqValue" class="form-control-ds w-100"
+                   placeholder="ej. TechPro, Laptops, PRD-00042..." />
+          </div>
+          <div class="mb-3">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:.85rem; color:var(--text-muted)">
+              <input type="checkbox" id="seqExact" style="accent-color:var(--accent)"/>
+              Coincidencia exacta
+            </label>
+          </div>
+        </div>
+
+        <!-- Modo rango -->
+        <div id="seqRangeForm" style="display:none;">
+          <div class="mb-3">
+            <div class="form-label-ds">Campo numérico</div>
+            <select id="seqRangeField" class="form-select-ds w-100">
+              <option value="cantidad">Cantidad (stock)</option>
+              <option value="precio">Precio (USD)</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <div class="form-label-ds">Valor mínimo</div>
+            <input type="number" id="seqMin" class="form-control-ds w-100" placeholder="0" value="0" />
+          </div>
+          <div class="mb-3">
+            <div class="form-label-ds">Valor máximo</div>
+            <input type="number" id="seqMax" class="form-control-ds w-100" placeholder="999999" value="500" />
+          </div>
+        </div>
+
+        <button class="btn-ds-primary w-100" onclick="runSequential()">
+          <i class="bi bi-play-fill me-1"></i>Ejecutar Búsqueda
+        </button>
+      </div>
+    </div>
+
+    <!-- Resultado -->
+    <div class="col-lg-8">
+      <div id="seqResult" class="d-none">
+        <div class="row g-2 mb-3">
+          <div class="col-3"><div class="metric-box"><div class="metric-value" id="seqFound">—</div><div class="metric-label">Encontrados</div></div></div>
+          <div class="col-3"><div class="metric-box"><div class="metric-value" id="seqComp">—</div><div class="metric-label">Comparaciones</div></div></div>
+          <div class="col-3"><div class="metric-box"><div class="metric-value" id="seqTime">—</div><div class="metric-label">ms</div></div></div>
+          <div class="col-3"><div class="metric-box"><div class="metric-value" id="seqTotal">—</div><div class="metric-label">Total catálogo</div></div></div>
+        </div>
+        <div class="result-header">
+          <span style="font-weight:600; font-size:.875rem;">Registros encontrados</span>
+          <span id="seqAlgoLabel" class="font-mono" style="font-size:.75rem; color:var(--text-muted)"></span>
+        </div>
+        <div class="result-body">
+          <div id="seqTable"></div>
+        </div>
+      </div>
+      <div id="seqEmpty" class="ds-card" style="text-align:center; padding:60px; color:var(--text-muted);">
+        <i class="bi bi-search" style="font-size:2.5rem; display:block; margin-bottom:14px;"></i>
+        Configure los parámetros y ejecute la búsqueda.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     PANEL 2 — BÚSQUEDA BINARIA
+══════════════════════════════════════════════════════════════════ -->
+<div class="algo-panel" id="panel-binary">
+  <div class="row g-3">
+    <div class="col-lg-4">
+      <div class="ds-card h-100">
+        <div class="card-title-sm mb-3">Búsqueda Binaria</div>
+        <p style="font-size:.82rem; color:var(--text-muted); margin-bottom:16px;">
+          Divide el espacio de búsqueda a la mitad en cada paso.
+          <strong style="color:var(--warning);">Requiere datos ordenados.</strong>
+          El sistema ordena automáticamente antes de buscar.
+        </p>
+
+        <div class="mb-3">
+          <div class="form-label-ds">Campo de búsqueda</div>
+          <select id="binField" class="form-select-ds w-100" onchange="updateBinNumeric()">
+            <option value="codigo">Código</option>
+            <option value="nombre">Nombre</option>
+            <option value="categoria">Categoría</option>
+            <option value="cantidad">Cantidad (numérico)</option>
+            <option value="precio">Precio (numérico)</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <div class="form-label-ds">Valor exacto a buscar</div>
+          <input type="text" id="binValue" class="form-control-ds w-100"
+                 placeholder="ej. PRD-00042, Laptops, 150..." />
+        </div>
+
+        <div class="ds-card mb-3" style="padding:12px; background:var(--bg-surface);">
+          <div style="font-size:.75rem; color:var(--text-muted);">
+            <i class="bi bi-info-circle me-1" style="color:var(--accent)"></i>
+            Los datos se ordenarán automáticamente por el campo seleccionado
+            antes de aplicar la búsqueda binaria. El resultado muestra cuántos
+            pasos logarítmicos se necesitaron.
+          </div>
+        </div>
+
+        <button class="btn-ds-primary w-100" onclick="runBinary()">
+          <i class="bi bi-play-fill me-1"></i>Ejecutar Búsqueda
+        </button>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div id="binResult" class="d-none">
+        <div class="row g-2 mb-3">
+          <div class="col-3"><div class="metric-box"><div class="metric-value" id="binFound">—</div><div class="metric-label">Encontrados</div></div></div>
+          <div class="col-3"><div class="metric-box"><div class="metric-value" id="binComp">—</div><div class="metric-label">Comparaciones</div></div></div>
+          <div class="col-3"><div class="metric-box"><div class="metric-value" id="binTime">—</div><div class="metric-label">ms</div></div></div>
+          <div class="col-3"><div class="metric-box"><div class="metric-value" id="binLogN" style="color:#a78bfa">—</div><div class="metric-label">log₂(n) ≈</div></div></div>
+        </div>
+        <div class="result-header">
+          <span style="font-weight:600; font-size:.875rem;">Resultados</span>
+          <span id="binAlgoLabel" class="font-mono" style="font-size:.75rem; color:var(--text-muted)"></span>
+        </div>
+        <div class="result-body"><div id="binTable"></div></div>
+      </div>
+      <div id="binEmpty" class="ds-card" style="text-align:center; padding:60px; color:var(--text-muted);">
+        <i class="bi bi-intersect" style="font-size:2.5rem; display:block; margin-bottom:14px;"></i>
+        Configure los parámetros y ejecute la búsqueda binaria.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     PANEL 3 — BÚSQUEDA DIRECTA DE CADENA
+══════════════════════════════════════════════════════════════════ -->
+<div class="algo-panel" id="panel-direct">
+  <div class="row g-3">
+    <div class="col-lg-4">
+      <div class="ds-card h-100">
+        <div class="card-title-sm mb-3">Búsqueda Directa de Cadena</div>
+        <p style="font-size:.82rem; color:var(--text-muted); margin-bottom:16px;">
+          Algoritmo <em>naive</em>: desliza el patrón carácter a carácter sobre
+          el texto de cada registro. Complejidad O(n · m) donde m es la longitud
+          del patrón.
+        </p>
+        <div class="mb-3">
+          <div class="form-label-ds">Patrón de búsqueda</div>
+          <input type="text" id="dirPattern" class="form-control-ds w-100"
+                 placeholder="ej. Ultra, Pro, rendimiento..." />
+        </div>
+        <div class="mb-3">
+          <div class="form-label-ds">Campos donde buscar</div>
+          <div class="d-flex flex-column gap-1">
+            <label style="display:flex; align-items:center; gap:8px; font-size:.85rem; color:var(--text-muted); cursor:pointer">
+              <input type="checkbox" id="dirNombre" checked style="accent-color:var(--accent)"/> Nombre
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; font-size:.85rem; color:var(--text-muted); cursor:pointer">
+              <input type="checkbox" id="dirDesc" checked style="accent-color:var(--accent)"/> Descripción
+            </label>
+          </div>
+        </div>
+        <button class="btn-ds-primary w-100" onclick="runDirect()">
+          <i class="bi bi-play-fill me-1"></i>Ejecutar Búsqueda
+        </button>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div id="dirResult" class="d-none">
+        <div class="row g-2 mb-3">
+          <div class="col-3"><div class="metric-box"><div class="metric-value" id="dirFound">—</div><div class="metric-label">Registros</div></div></div>
+          <div class="col-3"><div class="metric-box"><div class="metric-value" id="dirMatches">—</div><div class="metric-label">Ocurrencias</div></div></div>
+          <div class="col-3"><div class="metric-box"><div class="metric-value" id="dirComp">—</div><div class="metric-label">Comparaciones</div></div></div>
+          <div class="col-3"><div class="metric-box"><div class="metric-value" id="dirTime">—</div><div class="metric-label">ms</div></div></div>
+        </div>
+        <div class="result-header">
+          <span style="font-weight:600; font-size:.875rem;">Resultados</span>
+          <span class="font-mono" style="font-size:.75rem; color:var(--text-muted)">Búsqueda Directa — O(n·m)</span>
+        </div>
+        <div class="result-body"><div id="dirTable"></div></div>
+      </div>
+      <div id="dirEmpty" class="ds-card" style="text-align:center; padding:60px; color:var(--text-muted);">
+        <i class="bi bi-search" style="font-size:2.5rem; display:block; margin-bottom:14px;"></i>
+        Ingrese un patrón de texto para iniciar la búsqueda.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     PANEL 4 — KMP
+══════════════════════════════════════════════════════════════════ -->
+<div class="algo-panel" id="panel-kmp">
+  <div class="row g-3">
+    <div class="col-lg-4">
+      <div class="ds-card h-100">
+        <div class="card-title-sm mb-3">KMP — Knuth-Morris-Pratt</div>
+        <p style="font-size:.82rem; color:var(--text-muted); margin-bottom:16px;">
+          Construye la tabla LPS del patrón en O(m) para evitar retroceder
+          el puntero del texto. Complejidad total O(n + m), ideal para
+          patrones con caracteres repetidos.
+        </p>
+        <div class="mb-3">
+          <div class="form-label-ds">Patrón de búsqueda</div>
+          <input type="text" id="kmpPattern" class="form-control-ds w-100"
+                 placeholder="ej. Ultra, Pro, rendimiento..." />
+        </div>
+        <div class="mb-3">
+          <div class="form-label-ds">Campos donde buscar</div>
+          <div class="d-flex flex-column gap-1">
+            <label style="display:flex; align-items:center; gap:8px; font-size:.85rem; color:var(--text-muted); cursor:pointer">
+              <input type="checkbox" id="kmpNombre" checked style="accent-color:var(--accent)"/> Nombre
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; font-size:.85rem; color:var(--text-muted); cursor:pointer">
+              <input type="checkbox" id="kmpDesc" checked style="accent-color:var(--accent)"/> Descripción
+            </label>
+          </div>
+        </div>
+        <button class="btn-ds-primary w-100" onclick="runKMP()">
+          <i class="bi bi-play-fill me-1"></i>Ejecutar KMP
+        </button>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div id="kmpResult" class="d-none">
+        <div class="row g-2 mb-3">
+          <div class="col-3"><div class="metric-box"><div class="metric-value" id="kmpFound">—</div><div class="metric-label">Registros</div></div></div>
+          <div class="col-3"><div class="metric-box"><div class="metric-value" id="kmpMatches">—</div><div class="metric-label">Ocurrencias</div></div></div>
+          <div class="col-3"><div class="metric-box"><div class="metric-value" id="kmpComp">—</div><div class="metric-label">Comparaciones</div></div></div>
+          <div class="col-3"><div class="metric-box"><div class="metric-value" id="kmpTime">—</div><div class="metric-label">ms</div></div></div>
+        </div>
+
+        <!-- Tabla LPS -->
+        <div class="ds-card mb-3" style="padding:16px;">
+          <div class="card-title-sm mb-2">Tabla LPS del patrón — Longest Proper Prefix Suffix</div>
+          <p style="font-size:.78rem; color:var(--text-muted); margin-bottom:8px;">
+            Cada valor indica cuántos caracteres puede saltar el algoritmo ante una falla de comparación.
+          </p>
+          <div class="lps-wrap" id="kmpLpsViz"></div>
+        </div>
+
+        <div class="result-header">
+          <span style="font-weight:600; font-size:.875rem;">Resultados</span>
+          <span class="font-mono" style="font-size:.75rem; color:var(--text-muted)">KMP — O(n+m)</span>
+        </div>
+        <div class="result-body"><div id="kmpTable"></div></div>
+      </div>
+      <div id="kmpEmpty" class="ds-card" style="text-align:center; padding:60px; color:var(--text-muted);">
+        <i class="bi bi-lightning-charge" style="font-size:2.5rem; display:block; margin-bottom:14px;"></i>
+        Ingrese un patrón para ejecutar KMP y visualizar su tabla LPS.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     PANEL 5 — BENCHMARK DIRECTA vs KMP
+══════════════════════════════════════════════════════════════════ -->
+<div class="algo-panel" id="panel-searchbench">
+  <div class="row g-3">
+    <div class="col-lg-4">
+      <div class="ds-card h-100">
+        <div class="card-title-sm mb-3">Benchmark: Directa vs KMP</div>
+        <p style="font-size:.82rem; color:var(--text-muted); margin-bottom:16px;">
+          Ejecuta ambos algoritmos de búsqueda de cadena sobre los mismos datos
+          y compara sus métricas de rendimiento lado a lado.
+        </p>
+        <div class="mb-3">
+          <div class="form-label-ds">Patrón de búsqueda</div>
+          <input type="text" id="sbPattern" class="form-control-ds w-100"
+                 placeholder="ej. Ultra, Pro, rendimiento..." />
+        </div>
+        <div class="ds-card mb-3" style="padding:12px; background:var(--bg-surface);">
+          <div style="font-size:.75rem; color:var(--text-muted);">
+            <i class="bi bi-lightbulb me-1" style="color:var(--warning)"></i>
+            Prueba con patrones largos o repetitivos para ver la ventaja de KMP.
+            Ej: <span class="font-mono" style="color:var(--accent)">"rendimiento"</span>,
+            <span class="font-mono" style="color:var(--accent)">"ultra"</span>
+          </div>
+        </div>
+        <button class="btn-ds-primary w-100" onclick="runSearchBenchmark()">
+          <i class="bi bi-play-fill me-1"></i>Comparar Algoritmos
+        </button>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div id="sbResult" class="d-none">
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <div class="ds-card" style="border-top:2px solid #00d4ff;">
+              <div class="card-title-sm" style="color:#00d4ff">Búsqueda Directa — O(n·m)</div>
+              <div class="metric-value" id="sbDirectTime" style="font-size:1.8rem">—</div>
+              <div class="metric-label">ms</div>
+              <div class="mt-2 font-mono" style="font-size:.75rem; color:var(--text-muted)">
+                Comparaciones: <span id="sbDirectComp" style="color:var(--text-primary)">—</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="ds-card" style="border-top:2px solid #7c3aed;">
+              <div class="card-title-sm" style="color:#a78bfa">KMP — O(n+m)</div>
+              <div class="metric-value" id="sbKmpTime" style="font-size:1.8rem; color:#a78bfa">—</div>
+              <div class="metric-label">ms</div>
+              <div class="mt-2 font-mono" style="font-size:.75rem; color:var(--text-muted)">
+                Comparaciones: <span id="sbKmpComp" style="color:var(--text-primary)">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gráfico comparativo -->
+        <div class="ds-card mb-3">
+          <div class="card-title-sm mb-3">Comparación Visual — Comparaciones realizadas</div>
+          <div id="sbChart"></div>
+          <div id="sbSummary" class="mt-3" style="font-size:.82rem; color:var(--text-muted);"></div>
+        </div>
+      </div>
+      <div id="sbEmpty" class="ds-card" style="text-align:center; padding:60px; color:var(--text-muted);">
+        <i class="bi bi-speedometer2" style="font-size:2.5rem; display:block; margin-bottom:14px;"></i>
+        Ingrese un patrón para comparar los dos algoritmos de búsqueda de cadena.
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* ══════════════════════════════════════════════════════════════
+   LÓGICA DE BÚSQUEDA — DataSort Fase 2
+══════════════════════════════════════════════════════════════ */
+
+// ── Cambiar panel activo ──────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.algo-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.algo-panel').forEach(p => p.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+}
+
+// ── Modo secuencial ───────────────────────────────────────────
+let seqMode = 'text';
+function setSeqMode(mode, btn) {
+  seqMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('seqTextForm').style.display  = mode === 'text'  ? '' : 'none';
+  document.getElementById('seqRangeForm').style.display = mode === 'range' ? '' : 'none';
+}
+
+// ── Detectar campo numérico para binaria ──────────────────────
+function updateBinNumeric() {
+  const field   = document.getElementById('binField').value;
+  const isNum   = field === 'cantidad' || field === 'precio';
+  document.getElementById('binValue').placeholder =
+    isNum ? 'ej. 150 (cantidad) o 299.99 (precio)' : 'ej. PRD-00042, Laptops...';
+}
+
+// ════════════════════════════════════════════════════════════════
+//  FUNCIONES DE BÚSQUEDA
+// ════════════════════════════════════════════════════════════════
+
+// 1. Secuencial
+async function runSequential() {
+  const payload = seqMode === 'range'
+    ? {
+        mode:      'range',
+        field:     document.getElementById('seqRangeField').value,
+        min_val:   parseFloat(document.getElementById('seqMin').value) || 0,
+        max_val:   parseFloat(document.getElementById('seqMax').value) || 999999,
+      }
+    : {
+        mode:  'text',
+        field: document.getElementById('seqField').value,
+        value: document.getElementById('seqValue').value,
+        exact: document.getElementById('seqExact').checked,
+      };
+
+  showToast('info', 'Ejecutando búsqueda secuencial...');
+  const data = await postJSON('/search/sequential', payload);
+  if (!data.success) { showToast('error', data.message); return; }
+
+  document.getElementById('seqFound').textContent = data.found;
+  document.getElementById('seqComp').textContent  = fmtNum(data.comparisons);
+  document.getElementById('seqTime').textContent  = data.time_ms;
+  document.getElementById('seqTotal').textContent = fmtNum(data.comparisons); // total recorrido
+  document.getElementById('seqAlgoLabel').textContent = data.algorithm + ' — campo: ' + data.field;
+
+  document.getElementById('seqTable').innerHTML = renderResultTable(data.results, data.query);
+  document.getElementById('seqResult').classList.remove('d-none');
+  document.getElementById('seqEmpty').classList.add('d-none');
+  showToast('success', data.message);
+}
+
+// 2. Binaria
+async function runBinary() {
+  const field   = document.getElementById('binField').value;
+  const value   = document.getElementById('binValue').value;
+  const numeric = field === 'cantidad' || field === 'precio';
+
+  if (!value) { showToast('error', 'Ingresa un valor a buscar.'); return; }
+
+  showToast('info', 'Ejecutando búsqueda binaria...');
+  const data = await postJSON('/search/binary', { field, value, numeric });
+  if (!data.success) { showToast('error', data.message); return; }
+
+  const total = parseInt(document.getElementById('topbarCount').textContent) || 0;
+  const logN  = total > 0 ? Math.ceil(Math.log2(total)) : '—';
+
+  document.getElementById('binFound').textContent = data.found;
+  document.getElementById('binComp').textContent  = fmtNum(data.comparisons);
+  document.getElementById('binTime').textContent  = data.time_ms;
+  document.getElementById('binLogN').textContent  = logN;
+  document.getElementById('binAlgoLabel').textContent =
+    data.algorithm + ' · ordenado por: ' + field;
+
+  document.getElementById('binTable').innerHTML = renderResultTable(data.results, value);
+  document.getElementById('binResult').classList.remove('d-none');
+  document.getElementById('binEmpty').classList.add('d-none');
+  showToast('success', data.message);
+}
+
+// 3. Directa de cadena
+async function runDirect() {
+  const pattern = document.getElementById('dirPattern').value;
+  if (!pattern) { showToast('error', 'Ingresa un patrón de búsqueda.'); return; }
+
+  const fields = [];
+  if (document.getElementById('dirNombre').checked) fields.push('nombre');
+  if (document.getElementById('dirDesc').checked)   fields.push('descripcion');
+  if (!fields.length) { showToast('error', 'Selecciona al menos un campo.'); return; }
+
+  showToast('info', 'Ejecutando búsqueda directa...');
+  const data = await postJSON('/search/string', { pattern, fields });
+  if (!data.success) { showToast('error', data.message); return; }
+
+  document.getElementById('dirFound').textContent   = data.found;
+  document.getElementById('dirMatches').textContent = data.total_matches;
+  document.getElementById('dirComp').textContent    = fmtNum(data.comparisons);
+  document.getElementById('dirTime').textContent    = data.time_ms;
+
+  document.getElementById('dirTable').innerHTML = renderResultTable(data.results, pattern);
+  document.getElementById('dirResult').classList.remove('d-none');
+  document.getElementById('dirEmpty').classList.add('d-none');
+  showToast('success', data.message);
+}
+
+// 4. KMP
+async function runKMP() {
+  const pattern = document.getElementById('kmpPattern').value;
+  if (!pattern) { showToast('error', 'Ingresa un patrón de búsqueda.'); return; }
+
+  const fields = [];
+  if (document.getElementById('kmpNombre').checked) fields.push('nombre');
+  if (document.getElementById('kmpDesc').checked)   fields.push('descripcion');
+  if (!fields.length) { showToast('error', 'Selecciona al menos un campo.'); return; }
+
+  showToast('info', 'Ejecutando KMP...');
+  const data = await postJSON('/search/kmp', { pattern, fields });
+  if (!data.success) { showToast('error', data.message); return; }
+
+  document.getElementById('kmpFound').textContent   = data.found;
+  document.getElementById('kmpMatches').textContent = data.total_matches;
+  document.getElementById('kmpComp').textContent    = fmtNum(data.comparisons);
+  document.getElementById('kmpTime').textContent    = data.time_ms;
+
+  // Renderizar tabla LPS
+  renderLPS(pattern.toLowerCase(), data.lps);
+
+  document.getElementById('kmpTable').innerHTML = renderResultTable(data.results, pattern);
+  document.getElementById('kmpResult').classList.remove('d-none');
+  document.getElementById('kmpEmpty').classList.add('d-none');
+  showToast('success', data.message);
+}
+
+// 5. Benchmark cadena
+async function runSearchBenchmark() {
+  const pattern = document.getElementById('sbPattern').value;
+  if (!pattern) { showToast('error', 'Ingresa un patrón de búsqueda.'); return; }
+
+  showToast('info', 'Ejecutando benchmark de búsqueda...');
+  const data = await postJSON('/search/benchmark', {
+    pattern,
+    fields: ['nombre', 'descripcion']
+  });
+  if (!data.success) { showToast('error', data.message); return; }
+
+  document.getElementById('sbDirectTime').textContent = data.direct.time_ms + ' ms';
+  document.getElementById('sbKmpTime').textContent    = data.kmp.time_ms    + ' ms';
+  document.getElementById('sbDirectComp').textContent = fmtNum(data.direct.comparisons);
+  document.getElementById('sbKmpComp').textContent    = fmtNum(data.kmp.comparisons);
+
+  // Gráfico
+  renderSearchChart(data);
+
+  // Resumen
+  const saved = data.improvement.comparisons_saved;
+  const pct   = data.improvement.speedup_pct;
+  document.getElementById('sbSummary').innerHTML = saved > 0
+    ? `<i class="bi bi-check-circle-fill" style="color:var(--success)"></i>
+       KMP ahorró <strong>${fmtNum(saved)}</strong> comparaciones
+       (${pct > 0 ? pct + '% más rápido' : 'rendimiento similar'}) sobre ${fmtNum(data.n)} registros.`
+    : `<i class="bi bi-info-circle" style="color:var(--accent)"></i>
+       Rendimiento similar para este patrón. Prueba con patrones más largos o repetitivos.`;
+
+  document.getElementById('sbResult').classList.remove('d-none');
+  document.getElementById('sbEmpty').classList.add('d-none');
+  showToast('success', `Benchmark completado sobre ${fmtNum(data.n)} registros.`);
+}
+
+// ════════════════════════════════════════════════════════════════
+//  RENDERERS
+// ════════════════════════════════════════════════════════════════
+
+function renderResultTable(results, query) {
+  if (!results || !results.length) {
+    return `<div class="result-empty">
+      <i class="bi bi-x-circle" style="font-size:2rem; color:var(--danger); display:block; margin-bottom:10px;"></i>
+      No se encontraron registros para este criterio.
+    </div>`;
+  }
+
+  const highlight = (text, q) => {
+    if (!q) return text;
+    const re  = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+    return String(text).replace(re, '<mark style="background:rgba(0,212,255,.25);color:var(--accent);border-radius:2px;padding:0 2px">$1</mark>');
+  };
+
+  const rows = results.slice(0, 50).map(r =>
+    `<tr>
+      <td><span class="code-badge">${r.codigo}</span></td>
+      <td style="max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+          title="${r.nombre}">${highlight(r.nombre, query)}</td>
+      <td><span class="cat-badge">${r.categoria}</span></td>
+      <td style="max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+                 color:var(--text-muted); font-size:.78rem;">${highlight(r.descripcion, query)}</td>
+      <td class="font-mono">${r.cantidad}</td>
+      <td class="font-mono" style="color:var(--success)">$${Number(r.precio).toFixed(2)}</td>
+    </tr>`
+  ).join('');
+
+  const extra = results.length > 50
+    ? `<tr><td colspan="6" style="text-align:center; padding:10px; color:var(--text-muted); font-size:.8rem;">
+        … y ${fmtNum(results.length - 50)} registros más (descarga el CSV para verlos todos)
+       </td></tr>`
+    : '';
+
+  return `<div style="overflow-x:auto;">
+    <table class="ds-table">
+      <thead><tr>
+        <th>Código</th><th>Nombre</th><th>Categoría</th>
+        <th>Descripción</th><th>Cantidad</th><th>Precio</th>
+      </tr></thead>
+      <tbody>${rows}${extra}</tbody>
+    </table>
+  </div>`;
+}
+
+function renderLPS(pattern, lps) {
+  const viz = document.getElementById('kmpLpsViz');
+  if (!lps || !lps.length) { viz.innerHTML = '—'; return; }
+  viz.innerHTML = [...pattern].map((ch, i) =>
+    `<div class="lps-cell">
+      <div class="lps-char">${ch}</div>
+      <div class="lps-val">${lps[i]}</div>
+    </div>`
+  ).join('');
+}
+
+function renderSearchChart(data) {
+  const maxComp = Math.max(data.direct.comparisons, data.kmp.comparisons);
+  const pctD = maxComp > 0 ? (data.direct.comparisons / maxComp * 100) : 100;
+  const pctK = maxComp > 0 ? (data.kmp.comparisons    / maxComp * 100) : 100;
+
+  document.getElementById('sbChart').innerHTML = `
+    <div class="bench-algo-bar">
+      <div class="bench-algo-label">
+        <span style="color:#00d4ff">Búsqueda Directa</span>
+        <span class="font-mono" style="font-size:.75rem">${fmtNum(data.direct.comparisons)} comp.</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${Math.max(pctD,3)}%; background:linear-gradient(90deg,#00d4ff,#0099cc)">
+          ${data.direct.time_ms} ms
+        </div>
+      </div>
+    </div>
+    <div class="bench-algo-bar">
+      <div class="bench-algo-label">
+        <span style="color:#a78bfa">KMP</span>
+        <span class="font-mono" style="font-size:.75rem">${fmtNum(data.kmp.comparisons)} comp.</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${Math.max(pctK,3)}%; background:linear-gradient(90deg,#7c3aed,#a78bfa)">
+          ${data.kmp.time_ms} ms
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── Helper fetch POST JSON ────────────────────────────────────
+async function postJSON(url, body) {
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    return await res.json();
+  } catch (e) {
+    return { success: false, message: 'Error de conexión: ' + e.message };
+  }
+}
+</script>
+{% endblock %}

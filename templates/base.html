@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}DataSort{% endblock %} · UTP Colón</title>
+
+  <!-- Bootstrap 5.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <!-- Google Fonts: Space Grotesk + JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Design Tokens ───────────────────────────────────────────────────── */
+    :root {
+      --bg-base:      #0a0d13;
+      --bg-surface:   #111827;
+      --bg-card:      #161d2e;
+      --bg-hover:     #1e2a42;
+      --accent:       #00d4ff;        /* cian eléctrico — firma visual */
+      --accent-glow:  rgba(0,212,255,.18);
+      --accent-2:     #7c3aed;        /* violeta — secundario */
+      --success:      #10b981;
+      --warning:      #f59e0b;
+      --danger:       #ef4444;
+      --text-primary: #e8eaf0;
+      --text-muted:   #6b7fa3;
+      --border:       rgba(255,255,255,.07);
+      --border-accent:rgba(0,212,255,.3);
+      --font-display: 'Space Grotesk', sans-serif;
+      --font-mono:    'JetBrains Mono', monospace;
+      --radius:       10px;
+      --radius-lg:    16px;
+      --shadow:       0 4px 24px rgba(0,0,0,.5);
+      --shadow-glow:  0 0 24px rgba(0,212,255,.12);
+    }
+
+    /* ── Base ───────────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Sidebar ────────────────────────────────────────────────────────── */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: 240px; height: 100vh;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      z-index: 100;
+      padding: 0;
+    }
+
+    .sidebar-brand {
+      padding: 24px 20px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-logo {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+      text-decoration: none;
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .brand-logo .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .brand-sub {
+      font-size: .65rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-family: var(--font-display);
+      font-weight: 400;
+      letter-spacing: .5px;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 16px 12px;
+      overflow-y: auto;
+    }
+
+    .nav-section-label {
+      font-size: .65rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 12px 8px 6px;
+    }
+
+    .sidebar-nav .nav-link {
+      color: var(--text-muted);
+      border-radius: var(--radius);
+      padding: 9px 14px;
+      font-size: .875rem;
+      font-weight: 500;
+      display: flex; align-items: center; gap: 10px;
+      transition: all .18s ease;
+      margin-bottom: 2px;
+      text-decoration: none;
+    }
+
+    .sidebar-nav .nav-link:hover,
+    .sidebar-nav .nav-link.active {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    .sidebar-nav .nav-link.active {
+      color: var(--accent);
+      border-left: 2px solid var(--accent);
+      padding-left: 12px;
+      background: var(--accent-glow);
+    }
+
+    .sidebar-nav .nav-link i {
+      font-size: 1rem;
+      width: 18px; text-align: center;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      font-size: .72rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* ── Main Content ───────────────────────────────────────────────────── */
+    .main-content {
+      margin-left: 240px;
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* ── Top Bar ────────────────────────────────────────────────────────── */
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 32px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 90;
+    }
+
+    .topbar-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .topbar-meta {
+      font-size: .78rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .record-count-badge {
+      background: var(--accent-glow);
+      border: 1px solid var(--border-accent);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: .75rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    /* ── Content Area ───────────────────────────────────────────────────── */
+    .content-area {
+      padding: 28px 32px;
+    }
+
+    /* ── Cards ──────────────────────────────────────────────────────────── */
+    .ds-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      transition: border-color .2s;
+    }
+
+    .ds-card:hover { border-color: rgba(255,255,255,.12); }
+
+    .ds-card-accent {
+      border-top: 2px solid var(--accent);
+      box-shadow: var(--shadow), var(--shadow-glow);
+    }
+
+    .card-title-sm {
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    /* ── Stat Cards ─────────────────────────────────────────────────────── */
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    .stat-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .stat-icon-cyan   { background: rgba(0,212,255,.12);  color: var(--accent); }
+    .stat-icon-purple { background: rgba(124,58,237,.15); color: var(--accent-2); }
+    .stat-icon-green  { background: rgba(16,185,129,.12); color: var(--success); }
+    .stat-icon-amber  { background: rgba(245,158,11,.12); color: var(--warning); }
+
+    /* ── Buttons ────────────────────────────────────────────────────────── */
+    .btn-ds-primary {
+      background: linear-gradient(135deg, var(--accent), #0099cc);
+      border: none;
+      color: #000;
+      font-weight: 700;
+      font-family: var(--font-display);
+      border-radius: 8px;
+      padding: 9px 20px;
+      font-size: .875rem;
+      transition: all .18s;
+    }
+
+    .btn-ds-primary:hover {
+      filter: brightness(1.1);
+      color: #000;
+      box-shadow: 0 4px 16px rgba(0,212,255,.35);
+    }
+
+    .btn-ds-outline {
+      background: transparent;
+      border: 1px solid var(--border-accent);
+      color: var(--accent);
+      font-weight: 600;
+      font-family: var(--font-display);
+      border-radius: 8px;
+      padding: 8px 18px;
+      font-size: .875rem;
+      transition: all .18s;
+    }
+
+    .btn-ds-outline:hover {
+      background: var(--accent-glow);
+      color: var(--accent);
+    }
+
+    .btn-ds-ghost {
+      background: var(--bg-hover);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: .8rem;
+      font-family: var(--font-display);
+      transition: all .18s;
+    }
+
+    .btn-ds-ghost:hover { color: var(--text-primary); border-color: rgba(255,255,255,.15); }
+
+    .btn-ds-danger {
+      background: rgba(239,68,68,.12);
+      border: 1px solid rgba(239,68,68,.3);
+      color: var(--danger);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: .8rem;
+      transition: all .18s;
+    }
+
+    .btn-ds-danger:hover { background: rgba(239,68,68,.22); color: var(--danger); }
+
+    /* ── Forms ──────────────────────────────────────────────────────────── */
+    .form-control-ds, .form-select-ds {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-family: var(--font-display);
+      font-size: .875rem;
+      transition: border-color .18s, box-shadow .18s;
+    }
+
+    .form-control-ds:focus, .form-select-ds:focus {
+      background: var(--bg-surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .form-control-ds::placeholder { color: var(--text-muted); }
+
+    .form-label-ds {
+      font-size: .75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      margin-bottom: 6px;
+    }
+
+    /* ── Table ──────────────────────────────────────────────────────────── */
+    .ds-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: .85rem;
+    }
+
+    .ds-table thead th {
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0;
+      white-space: nowrap;
+    }
+
+    .ds-table tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background .15s;
+    }
+
+    .ds-table tbody tr:hover { background: var(--bg-hover); }
+
+    .ds-table tbody td {
+      padding: 11px 16px;
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+
+    .code-badge {
+      font-family: var(--font-mono);
+      font-size: .75rem;
+      font-weight: 700;
+      background: var(--accent-glow);
+      color: var(--accent);
+      border: 1px solid var(--border-accent);
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+
+    .cat-badge {
+      font-size: .7rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 20px;
+      background: rgba(124,58,237,.15);
+      color: #a78bfa;
+      border: 1px solid rgba(124,58,237,.25);
+    }
+
+    /* ── Algorithm Panel ────────────────────────────────────────────────── */
+    .algo-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: .85rem;
+      font-family: var(--font-display);
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .18s;
+      text-align: center;
+      flex: 1;
+    }
+
+    .algo-btn:hover, .algo-btn.selected {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    .algo-btn .big-o {
+      font-family: var(--font-mono);
+      font-size: .7rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .algo-btn.selected .big-o { color: var(--accent); opacity: .7; }
+
+    /* ── Metric Box ─────────────────────────────────────────────────────── */
+    .metric-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      text-align: center;
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .metric-label {
+      font-size: .72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      margin-top: 3px;
+    }
+
+    /* ── Toast ──────────────────────────────────────────────────────────── */
+    .toast-container-ds {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      z-index: 9999;
+    }
+
+    .toast-ds {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      color: var(--text-primary);
+      font-size: .875rem;
+      box-shadow: var(--shadow);
+      display: flex; align-items: center; gap: 12px;
+      min-width: 280px;
+      animation: slideIn .25s ease;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    .toast-ds.success { border-left: 3px solid var(--success); }
+    .toast-ds.error   { border-left: 3px solid var(--danger);  }
+    .toast-ds.info    { border-left: 3px solid var(--accent);  }
+
+    /* ── Modal ──────────────────────────────────────────────────────────── */
+    .modal-ds .modal-content {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-radius: var(--radius-lg);
+    }
+
+    .modal-ds .modal-header {
+      border-bottom: 1px solid var(--border);
+      padding: 18px 24px;
+    }
+
+    .modal-ds .modal-footer {
+      border-top: 1px solid var(--border);
+      padding: 14px 24px;
+    }
+
+    .modal-ds .modal-title {
+      font-family: var(--font-mono);
+      font-size: .9rem;
+      color: var(--accent);
+    }
+
+    .modal-ds .btn-close {
+      filter: invert(1);
+    }
+
+    /* ── Benchmark Table ────────────────────────────────────────────────── */
+    .bench-row td:first-child { font-family: var(--font-mono); font-weight: 600; }
+
+    .bench-bar {
+      height: 6px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+
+    /* ── Scrollbar ──────────────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.2); }
+
+    /* ── Utils ──────────────────────────────────────────────────────────── */
+    .text-accent  { color: var(--accent) !important; }
+    .text-ds-muted { color: var(--text-muted) !important; }
+    .font-mono    { font-family: var(--font-mono) !important; }
+    .divider      { border-color: var(--border); margin: 20px 0; }
+
+    .pulse-dot {
+      width: 8px; height: 8px;
+      background: var(--success);
+      border-radius: 50%;
+      display: inline-block;
+      animation: pulse 1.8s ease infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: .5; transform: scale(.8); }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar { width: 60px; }
+      .sidebar-brand .brand-sub, .sidebar-nav .nav-link span { display: none; }
+      .brand-logo span { display: none; }
+      .main-content { margin-left: 60px; }
+      .content-area { padding: 16px; }
+      .topbar { padding: 12px 16px; }
+    }
+  </style>
+
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════════
+     SIDEBAR
+════════════════════════════════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <a href="/" class="brand-logo">
+      <div class="logo-icon"><i class="bi bi-database-fill-gear"></i></div>
+      <div>
+        <div>DataSort</div>
+        <div class="brand-sub">UTP · Centro Colón</div>
+      </div>
+    </a>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <a href="/" class="nav-link {% if request.path == '/' %}active{% endif %}">
+      <i class="bi bi-grid-1x2"></i> <span>Dashboard</span>
+    </a>
+    <a href="/records" class="nav-link {% if request.path == '/records' %}active{% endif %}">
+      <i class="bi bi-table"></i> <span>Catálogo</span>
+    </a>
+
+    <div class="nav-section-label">Análisis</div>
+    <a href="/search" class="nav-link {% if request.path == '/search' %}active{% endif %}">
+      <i class="bi bi-search"></i> <span>Búsquedas</span>
+    </a>
+    <a href="#" class="nav-link" onclick="openSortPanel(); return false;">
+      <i class="bi bi-sort-down"></i> <span>Ordenamiento</span>
+    </a>
+    <a href="#" class="nav-link" onclick="openBenchmark(); return false;">
+      <i class="bi bi-speedometer2"></i> <span>Benchmark Sort</span>
+    </a>
+    <a href="#" class="nav-link" onclick="openLoadData(); return false;">
+      <i class="bi bi-cloud-download"></i> <span>Cargar Datos</span>
+    </a>
+
+    <div class="nav-section-label">Exportar</div>
+    <a href="/export/csv" class="nav-link">
+      <i class="bi bi-filetype-csv"></i> <span>Exportar CSV</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <span class="pulse-dot me-1"></span>
+    Sistema activo · Fase 1 + 2
+  </div>
+</aside>
+
+<!-- ════════════════════════════════════════════════════════════════
+     MAIN
+════════════════════════════════════════════════════════════════ -->
+<main class="main-content">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="topbar-title">{% block page_title %}DataSort{% endblock %}</div>
+    <div class="d-flex align-items-center gap-3">
+      <span class="topbar-meta" id="topbarDate"></span>
+      <span class="record-count-badge" id="topbarCount">— registros</span>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content-area">
+    {% block content %}{% endblock %}
+  </div>
+</main>
+
+<!-- ════════════════════════════════════════════════════════════════
+     MODAL: CARGAR DATOS
+════════════════════════════════════════════════════════════════ -->
+<div class="modal fade modal-ds" id="modalLoadData" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-cloud-download me-2"></i>Cargar Datos de Prueba</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="mb-4">
+          <div class="form-label-ds">Cantidad de registros</div>
+          <div class="d-flex gap-2">
+            <button class="algo-btn qty-btn selected" data-qty="100">100</button>
+            <button class="algo-btn qty-btn" data-qty="500">500</button>
+            <button class="algo-btn qty-btn" data-qty="1000">1,000</button>
+            <button class="algo-btn qty-btn" data-qty="2500">2,500</button>
+          </div>
+        </div>
+        <div>
+          <div class="form-label-ds">Escenario de prueba</div>
+          <div class="d-flex gap-2">
+            <button class="algo-btn scenario-btn selected" data-scenario="random">
+              Caso Promedio
+              <div class="big-o">Datos aleatorios</div>
+            </button>
+            <button class="algo-btn scenario-btn" data-scenario="sorted">
+              Mejor Caso
+              <div class="big-o">Datos ordenados ASC</div>
+            </button>
+            <button class="algo-btn scenario-btn" data-scenario="reversed">
+              Peor Caso
+              <div class="big-o">Datos en reversa</div>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ds-ghost" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn-ds-primary" onclick="loadData()">
+          <i class="bi bi-lightning-charge me-1"></i>Generar y Cargar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     MODAL: ORDENAMIENTO
+════════════════════════════════════════════════════════════════ -->
+<div class="modal fade modal-ds" id="modalSort" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-sort-down me-2"></i>Ordenar Catálogo</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <!-- Selección de algoritmo -->
+        <div class="mb-4">
+          <div class="form-label-ds">Algoritmo de ordenamiento</div>
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="algo-btn alg-btn selected" data-alg="insertion">
+              Inserción
+              <div class="big-o">O(n²) · O(n) mejor</div>
+            </button>
+            <button class="algo-btn alg-btn" data-alg="bubble">
+              Burbuja
+              <div class="big-o">O(n²) · O(n) mejor</div>
+            </button>
+            <button class="algo-btn alg-btn" data-alg="quicksort">
+              Quicksort
+              <div class="big-o">O(n log n) promedio</div>
+            </button>
+            <button class="algo-btn alg-btn" data-alg="heapsort">
+              Heapsort
+              <div class="big-o">O(n log n) siempre</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Criterio de ordenamiento -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-8">
+            <div class="form-label-ds">Criterio de ordenamiento</div>
+            <select id="sortKey" class="form-select-ds w-100">
+              <option value="codigo">Código</option>
+              <option value="nombre">Nombre</option>
+              <option value="categoria">Categoría</option>
+              <option value="cantidad">Cantidad</option>
+              <option value="precio">Precio</option>
+              <option value="fecha">Fecha</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <div class="form-label-ds">Dirección</div>
+            <div class="d-flex gap-2">
+              <button class="algo-btn dir-btn selected w-50" data-dir="true">
+                <i class="bi bi-sort-up"></i> ASC
+              </button>
+              <button class="algo-btn dir-btn w-50" data-dir="false">
+                <i class="bi bi-sort-down"></i> DESC
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resultados -->
+        <div id="sortResultPanel" class="d-none">
+          <hr class="divider">
+          <div class="form-label-ds mb-3">Resultado de la ejecución</div>
+          <div class="row g-2 mb-3">
+            <div class="col-3">
+              <div class="metric-box">
+                <div class="metric-value" id="metricTime">—</div>
+                <div class="metric-label">ms</div>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="metric-box">
+                <div class="metric-value" id="metricComp">—</div>
+                <div class="metric-label">Comparaciones</div>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="metric-box">
+                <div class="metric-value" id="metricSwaps">—</div>
+                <div class="metric-label">Intercambios</div>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="metric-box">
+                <div class="metric-value" id="metricN">—</div>
+                <div class="metric-label">Registros</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Antes / Después -->
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="form-label-ds">Antes (primeros 10)</div>
+              <div id="sortBefore" class="font-mono" style="font-size:.75rem; background:var(--bg-surface); border:1px solid var(--border); border-radius:8px; padding:10px; max-height:200px; overflow-y:auto;"></div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-label-ds">Después (primeros 10)</div>
+              <div id="sortAfter" class="font-mono" style="font-size:.75rem; background:var(--bg-surface); border:1px solid var(--border); border-radius:8px; padding:10px; max-height:200px; overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ds-ghost" data-bs-dismiss="modal">Cerrar</button>
+        <button class="btn-ds-primary" onclick="runSort()">
+          <i class="bi bi-play-fill me-1"></i>Ordenar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     MODAL: BENCHMARK
+════════════════════════════════════════════════════════════════ -->
+<div class="modal fade modal-ds" id="modalBenchmark" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-speedometer2 me-2"></i>Análisis Comparativo de Algoritmos</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <div class="form-label-ds">Criterio de ordenamiento</div>
+            <select id="benchKey" class="form-select-ds w-100">
+              <option value="codigo">Código</option>
+              <option value="nombre">Nombre</option>
+              <option value="cantidad">Cantidad</option>
+              <option value="precio">Precio</option>
+            </select>
+          </div>
+          <div class="col-md-6 d-flex align-items-end">
+            <button class="btn-ds-primary w-100" onclick="runBenchmark()">
+              <i class="bi bi-play-fill me-1"></i>Ejecutar los 4 Algoritmos
+            </button>
+          </div>
+        </div>
+
+        <div id="benchResultPanel" class="d-none">
+          <div class="form-label-ds mb-2">Resultados — <span id="benchN"></span> registros</div>
+          <table class="ds-table" id="benchTable">
+            <thead>
+              <tr>
+                <th>Algoritmo</th>
+                <th>Tiempo (ms)</th>
+                <th>Comparaciones</th>
+                <th>Intercambios</th>
+                <th>Velocidad relativa</th>
+              </tr>
+            </thead>
+            <tbody id="benchBody"></tbody>
+          </table>
+
+          <div class="mt-4">
+            <div class="form-label-ds mb-2">Gráfico comparativo de tiempo (ms)</div>
+            <div id="benchChart" style="background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     MODAL: CREAR / EDITAR REGISTRO
+════════════════════════════════════════════════════════════════ -->
+<div class="modal fade modal-ds" id="modalRecord" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalRecordTitle">
+          <i class="bi bi-plus-circle me-2"></i>Nuevo Producto
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <input type="hidden" id="recordCodigo" />
+
+        <div class="mb-3">
+          <div class="form-label-ds">Nombre del producto</div>
+          <input type="text" id="recordNombre" class="form-control-ds w-100" placeholder="ej. TechPro Ultra Laptop 900" />
+        </div>
+        <div class="mb-3">
+          <div class="form-label-ds">Categoría</div>
+          <input type="text" id="recordCategoria" class="form-control-ds w-100" placeholder="ej. Laptops" />
+        </div>
+        <div class="mb-3">
+          <div class="form-label-ds">Descripción</div>
+          <textarea id="recordDescripcion" class="form-control-ds w-100" rows="3" placeholder="Descripción del producto..."></textarea>
+        </div>
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="form-label-ds">Cantidad (stock)</div>
+            <input type="number" id="recordCantidad" class="form-control-ds w-100" placeholder="0" min="0" />
+          </div>
+          <div class="col-6">
+            <div class="form-label-ds">Precio (USD)</div>
+            <input type="number" id="recordPrecio" class="form-control-ds w-100" placeholder="0.00" step="0.01" min="0" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ds-ghost" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn-ds-primary" onclick="saveRecord()">
+          <i class="bi bi-check2 me-1"></i>Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast Container ─────────────────────────────────────────── -->
+<div class="toast-container-ds" id="toastContainer"></div>
+
+<!-- ── Bootstrap JS ───────────────────────────────────────────── -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   JAVASCRIPT GLOBAL - DataSort
+   Funciones compartidas entre todas las páginas
+══════════════════════════════════════════════════════════════ */
+
+// ── Modales Bootstrap ─────────────────────────────────────────
+const modalLoadData  = new bootstrap.Modal('#modalLoadData');
+const modalSort      = new bootstrap.Modal('#modalSort');
+const modalBenchmark = new bootstrap.Modal('#modalBenchmark');
+const modalRecord    = new bootstrap.Modal('#modalRecord');
+
+function openLoadData()  { modalLoadData.show(); }
+function openSortPanel() { modalSort.show(); }
+function openBenchmark() { modalBenchmark.show(); }
+
+function openNewRecord() {
+  document.getElementById('modalRecordTitle').innerHTML = '<i class="bi bi-plus-circle me-2"></i>Nuevo Producto';
+  document.getElementById('recordCodigo').value = '';
+  document.getElementById('recordNombre').value = '';
+  document.getElementById('recordCategoria').value = '';
+  document.getElementById('recordDescripcion').value = '';
+  document.getElementById('recordCantidad').value = '';
+  document.getElementById('recordPrecio').value = '';
+  modalRecord.show();
+}
+
+function openEditRecord(record) {
+  document.getElementById('modalRecordTitle').innerHTML = '<i class="bi bi-pencil me-2"></i>Editar Producto';
+  document.getElementById('recordCodigo').value    = record.codigo;
+  document.getElementById('recordNombre').value    = record.nombre;
+  document.getElementById('recordCategoria').value = record.categoria;
+  document.getElementById('recordDescripcion').value = record.descripcion;
+  document.getElementById('recordCantidad').value  = record.cantidad;
+  document.getElementById('recordPrecio').value    = record.precio;
+  modalRecord.show();
+}
+
+// ── Selección exclusiva de botones tipo toggle ─────────────────
+document.addEventListener('click', (e) => {
+  // Grupos de toggle: qty-btn, scenario-btn, alg-btn, dir-btn
+  const groups = ['qty-btn', 'scenario-btn', 'alg-btn', 'dir-btn'];
+  groups.forEach(cls => {
+    if (e.target.classList.contains(cls)) {
+      e.target.closest('.d-flex').querySelectorAll('.' + cls)
+        .forEach(b => b.classList.remove('selected'));
+      e.target.classList.add('selected');
+    }
+  });
+});
+
+// ── Cargar datos de prueba ─────────────────────────────────────
+async function loadData() {
+  const qty      = document.querySelector('.qty-btn.selected')?.dataset.qty  || '100';
+  const scenario = document.querySelector('.scenario-btn.selected')?.dataset.scenario || 'random';
+
+  showToast('info', `Generando ${qty} registros...`);
+
+  const res  = await fetch('/load-data', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ count: parseInt(qty), scenario })
+  });
+  const data = await res.json();
+
+  if (data.success) {
+    showToast('success', data.message);
+    modalLoadData.hide();
+    updateTopbarCount(data.count);
+    setTimeout(() => location.reload(), 800);
+  } else {
+    showToast('error', data.message);
+  }
+}
+
+// ── Ordenar catálogo ───────────────────────────────────────────
+async function runSort() {
+  const algorithm = document.querySelector('.alg-btn.selected')?.dataset.alg || 'quicksort';
+  const key       = document.getElementById('sortKey').value;
+  const ascending = document.querySelector('.dir-btn.selected')?.dataset.dir === 'true';
+
+  showToast('info', 'Ejecutando ordenamiento...');
+
+  const res  = await fetch('/sort', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ algorithm, key, ascending })
+  });
+  const data = await res.json();
+
+  if (data.success) {
+    // Mostrar métricas
+    document.getElementById('metricTime').textContent  = data.time_ms;
+    document.getElementById('metricComp').textContent  = fmtNum(data.comparisons);
+    document.getElementById('metricSwaps').textContent = fmtNum(data.swaps);
+    document.getElementById('metricN').textContent     = fmtNum(data.n);
+
+    // Mostrar snapshots
+    document.getElementById('sortBefore').innerHTML = renderSnapshot(data.before, key);
+    document.getElementById('sortAfter').innerHTML  = renderSnapshot(data.after,  key);
+    document.getElementById('sortResultPanel').classList.remove('d-none');
+
+    showToast('success', data.message);
+  } else {
+    showToast('error', data.message);
+  }
+}
+
+function renderSnapshot(records, key) {
+  if (!records || !records.length) return '<span style="color:var(--text-muted)">Sin datos</span>';
+  return records.map((r, i) =>
+    `<div style="padding:2px 0; border-bottom:1px solid var(--border); color:var(--text-muted)">
+       <span style="color:var(--accent)">${String(i+1).padStart(2,'0')}.</span>
+       <span style="color:var(--text-primary)">${r.codigo}</span>
+       <span> · ${r[key] !== undefined ? r[key] : '—'}</span>
+     </div>`
+  ).join('');
+}
+
+// ── Benchmark ──────────────────────────────────────────────────
+async function runBenchmark() {
+  const key = document.getElementById('benchKey').value;
+  showToast('info', 'Ejecutando benchmark con los 4 algoritmos...');
+
+  const res  = await fetch('/benchmark', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ key, ascending: true })
+  });
+  const data = await res.json();
+
+  if (data.success) {
+    document.getElementById('benchN').textContent = fmtNum(data.n);
+    renderBenchTable(data.results);
+    renderBenchChart(data.results);
+    document.getElementById('benchResultPanel').classList.remove('d-none');
+    showToast('success', `Benchmark completado sobre ${fmtNum(data.n)} registros.`);
+  } else {
+    showToast('error', data.message);
+  }
+}
+
+function renderBenchTable(results) {
+  const maxTime = Math.max(...results.map(r => r.time_ms));
+  const body    = document.getElementById('benchBody');
+  const colors  = ['#00d4ff','#7c3aed','#10b981','#f59e0b'];
+
+  body.innerHTML = results.map((r, i) => {
+    const pct = maxTime > 0 ? (r.time_ms / maxTime * 100).toFixed(1) : 0;
+    return `<tr class="bench-row">
+      <td style="color:${colors[i]}">${r.algorithm}</td>
+      <td class="font-mono" style="color:var(--accent)">${r.time_ms} ms</td>
+      <td class="font-mono">${fmtNum(r.comparisons)}</td>
+      <td class="font-mono">${fmtNum(r.swaps)}</td>
+      <td style="min-width:150px">
+        <div style="display:flex; align-items:center; gap:8px">
+          <div style="flex:1; height:6px; background:var(--border); border-radius:3px">
+            <div class="bench-bar" style="width:${pct}%; background:${colors[i]}"></div>
+          </div>
+          <span class="font-mono" style="font-size:.7rem; color:var(--text-muted)">${pct}%</span>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderBenchChart(results) {
+  const maxTime = Math.max(...results.map(r => r.time_ms));
+  const colors  = ['#00d4ff','#7c3aed','#10b981','#f59e0b'];
+  const chart   = document.getElementById('benchChart');
+
+  chart.innerHTML = results.map((r, i) => {
+    const pct    = maxTime > 0 ? (r.time_ms / maxTime * 100) : 0;
+    const barW   = Math.max(pct, 3);
+    return `<div style="display:flex; align-items:center; gap:12px; margin-bottom:14px">
+      <span class="font-mono" style="width:100px; color:${colors[i]}; font-size:.8rem">${r.algorithm}</span>
+      <div style="flex:1; background:var(--border); border-radius:4px; height:28px; position:relative">
+        <div style="width:${barW}%; height:100%; background:linear-gradient(90deg,${colors[i]},${colors[i]}88);
+                    border-radius:4px; transition:width .5s ease; display:flex; align-items:center; padding:0 10px">
+          <span class="font-mono" style="font-size:.75rem; color:#000; font-weight:700">${r.time_ms} ms</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Guardar registro (crear o editar) ─────────────────────────
+async function saveRecord() {
+  const codigo = document.getElementById('recordCodigo').value.trim();
+  const isEdit = !!codigo;
+
+  const body = new FormData();
+  if (isEdit) body.append('codigo', codigo);
+  body.append('nombre',      document.getElementById('recordNombre').value);
+  body.append('categoria',   document.getElementById('recordCategoria').value);
+  body.append('descripcion', document.getElementById('recordDescripcion').value);
+  body.append('cantidad',    document.getElementById('recordCantidad').value);
+  body.append('precio',      document.getElementById('recordPrecio').value);
+
+  const url = isEdit ? '/records/update' : '/records/create';
+  const res  = await fetch(url, { method: 'POST', body });
+  const data = await res.json();
+
+  if (data.success) {
+    showToast('success', data.message);
+    modalRecord.hide();
+    setTimeout(() => location.reload(), 600);
+  } else {
+    showToast('error', data.message);
+  }
+}
+
+// ── Eliminar registro ──────────────────────────────────────────
+async function deleteRecord(codigo) {
+  if (!confirm(`¿Eliminar el producto ${codigo}?`)) return;
+
+  const res  = await fetch('/records/delete', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ codigo })
+  });
+  const data = await res.json();
+
+  if (data.success) {
+    showToast('success', data.message);
+    setTimeout(() => location.reload(), 600);
+  } else {
+    showToast('error', data.message);
+  }
+}
+
+// ── Toast notification ─────────────────────────────────────────
+function showToast(type, message) {
+  const icons = { success: 'bi-check-circle-fill', error: 'bi-x-circle-fill', info: 'bi-info-circle-fill' };
+  const colors = { success: 'var(--success)', error: 'var(--danger)', info: 'var(--accent)' };
+
+  const toast = document.createElement('div');
+  toast.className = `toast-ds ${type}`;
+  toast.innerHTML = `
+    <i class="bi ${icons[type]}" style="color:${colors[type]}; font-size:1.1rem"></i>
+    <span>${message}</span>`;
+
+  document.getElementById('toastContainer').appendChild(toast);
+  setTimeout(() => toast.remove(), 4000);
+}
+
+// ── Formato numérico ───────────────────────────────────────────
+function fmtNum(n) {
+  return Number(n).toLocaleString('es-PA');
+}
+
+// ── Fecha en topbar ────────────────────────────────────────────
+function updateTopbarDate() {
+  const now = new Date();
+  document.getElementById('topbarDate').textContent =
+    now.toLocaleDateString('es-PA', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+}
+
+function updateTopbarCount(n) {
+  document.getElementById('topbarCount').textContent = `${fmtNum(n)} registros`;
+}
+
+// ── Init ───────────────────────────────────────────────────────
+updateTopbarDate();
+fetch('/api/stats').then(r => r.json()).then(d => updateTopbarCount(d.total));
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

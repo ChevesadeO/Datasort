@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+{% block title %}Catálogo{% endblock %}
+{% block page_title %}Catálogo de Productos{% endblock %}
+
+{% block extra_css %}
+<style>
+  .search-bar-wrap { position: relative; }
+  .search-bar-wrap i { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-muted); pointer-events:none; }
+  .search-input { padding-left:38px !important; }
+
+  .filter-chip {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: .78rem;
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .filter-chip:hover, .filter-chip.active {
+    border-color: var(--border-accent);
+    color: var(--accent);
+    background: var(--accent-glow);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius);
+  }
+
+  .action-btns { opacity: 0; transition: opacity .15s; }
+  tr:hover .action-btns { opacity: 1; }
+
+  .pagination-ds {
+    display: flex; gap: 4px; align-items: center;
+  }
+  .page-btn {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: .8rem;
+    cursor: pointer;
+    transition: all .15s;
+    font-family: var(--font-mono);
+  }
+  .page-btn:hover, .page-btn.active {
+    border-color: var(--border-accent);
+    color: var(--accent);
+    background: var(--accent-glow);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Controles superiores ───────────────────────────────────── -->
+<div class="ds-card mb-3">
+  <div class="row g-3 align-items-center">
+
+    <!-- Búsqueda de texto -->
+    <div class="col-md-4">
+      <div class="search-bar-wrap">
+        <i class="bi bi-search"></i>
+        <input type="text" id="searchInput" class="form-control-ds search-input w-100"
+               placeholder="Buscar por nombre, código o descripción..." oninput="filterTable()" />
+      </div>
+    </div>
+
+    <!-- Filtro por categoría -->
+    <div class="col-md-5">
+      <div class="d-flex gap-2 flex-wrap">
+        <span class="filter-chip active" data-cat="" onclick="setCatFilter(this)">Todas</span>
+        {% for cat in categories %}
+        <span class="filter-chip" data-cat="{{ cat }}" onclick="setCatFilter(this)">{{ cat }}</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Acciones -->
+    <div class="col-md-3 d-flex gap-2 justify-content-end">
+      <button class="btn-ds-outline" onclick="openSortPanel()">
+        <i class="bi bi-sort-down me-1"></i>Ordenar
+      </button>
+      <button class="btn-ds-primary" onclick="openNewRecord()">
+        <i class="bi bi-plus me-1"></i>Agregar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Info bar ───────────────────────────────────────────────── -->
+<div class="d-flex align-items-center justify-content-between mb-2 px-1">
+  <div class="text-ds-muted" style="font-size:.8rem">
+    Mostrando <span id="visibleCount">{{ total }}</span> de
+    <span class="font-mono text-accent">{{ total }}</span> registros
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/export/csv" class="btn-ds-ghost">
+      <i class="bi bi-download me-1"></i>CSV
+    </a>
+    <button class="btn-ds-ghost" onclick="openBenchmark()">
+      <i class="bi bi-speedometer2 me-1"></i>Benchmark
+    </button>
+    <button class="btn-ds-ghost" onclick="openLoadData()">
+      <i class="bi bi-lightning-charge me-1"></i>Recargar
+    </button>
+  </div>
+</div>
+
+<!-- ── Tabla principal ────────────────────────────────────────── -->
+<div class="ds-card p-0">
+  <div class="table-wrap">
+    <table class="ds-table" id="mainTable">
+      <thead>
+        <tr>
+          <th style="cursor:pointer" onclick="sortByCol('codigo')">
+            Código <i class="bi bi-chevron-expand ms-1" style="font-size:.65rem"></i>
+          </th>
+          <th style="cursor:pointer" onclick="sortByCol('nombre')">
+            Nombre <i class="bi bi-chevron-expand ms-1" style="font-size:.65rem"></i>
+          </th>
+          <th>Categoría</th>
+          <th style="max-width:280px">Descripción</th>
+          <th style="cursor:pointer" onclick="sortByCol('cantidad')">
+            Cant. <i class="bi bi-chevron-expand ms-1" style="font-size:.65rem"></i>
+          </th>
+          <th style="cursor:pointer" onclick="sortByCol('precio')">
+            Precio <i class="bi bi-chevron-expand ms-1" style="font-size:.65rem"></i>
+          </th>
+          <th style="cursor:pointer" onclick="sortByCol('fecha')">
+            Fecha <i class="bi bi-chevron-expand ms-1" style="font-size:.65rem"></i>
+          </th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        {% for r in records %}
+        <tr data-codigo="{{ r.codigo }}"
+            data-nombre="{{ r.nombre | lower }}"
+            data-cat="{{ r.categoria }}"
+            data-desc="{{ r.descripcion | lower }}"
+            data-cantidad="{{ r.cantidad }}"
+            data-precio="{{ r.precio }}"
+            data-fecha="{{ r.fecha }}">
+          <td><span class="code-badge">{{ r.codigo }}</span></td>
+          <td style="max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+              title="{{ r.nombre }}">{{ r.nombre }}</td>
+          <td><span class="cat-badge">{{ r.categoria }}</span></td>
+          <td style="max-width:250px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+                     color:var(--text-muted); font-size:.8rem"
+              title="{{ r.descripcion }}">{{ r.descripcion }}</td>
+          <td class="font-mono">{{ r.cantidad }}</td>
+          <td class="font-mono" style="color:var(--success)">${{ "%.2f"|format(r.precio) }}</td>
+          <td class="font-mono text-ds-muted" style="font-size:.8rem">{{ r.fecha }}</td>
+          <td>
+            <div class="action-btns d-flex gap-1">
+              <button class="btn-ds-ghost" style="padding:4px 8px"
+                      onclick='openEditRecord({{ r | tojson }})' title="Editar">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button class="btn-ds-danger" style="padding:4px 8px"
+                      onclick="deleteRecord('{{ r.codigo }}')" title="Eliminar">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" style="text-align:center; padding:60px; color:var(--text-muted)">
+            <i class="bi bi-inbox" style="font-size:2rem; display:block; margin-bottom:12px"></i>
+            No hay registros. <a href="#" onclick="openLoadData()">Generar datos de prueba</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Paginación -->
+  <div class="d-flex align-items-center justify-content-between px-4 py-3"
+       style="border-top:1px solid var(--border)">
+    <div class="text-ds-muted" style="font-size:.78rem">
+      Página <span id="currentPage">1</span> de <span id="totalPages">1</span>
+    </div>
+    <div class="pagination-ds" id="paginationContainer"></div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* ══════════════════════════════════════════════════════════════
+   LÓGICA DE TABLA — Filtrado, paginación y ordenamiento local
+   (complementa el ordenamiento real del servidor)
+══════════════════════════════════════════════════════════════ */
+
+const PAGE_SIZE = 25;     // registros por página
+let currentPage  = 1;
+let activeCat    = '';
+let searchTerm   = '';
+let allRows      = [];    // todas las filas del DOM
+
+// Inicializar
+document.addEventListener('DOMContentLoaded', () => {
+  allRows = Array.from(document.querySelectorAll('#tableBody tr[data-codigo]'));
+  renderPagination();
+});
+
+// ── Filtro de categoría ───────────────────────────────────────
+function setCatFilter(el) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  activeCat = el.dataset.cat;
+  currentPage = 1;
+  filterTable();
+}
+
+// ── Búsqueda y filtrado combinado ─────────────────────────────
+function filterTable() {
+  searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+
+  let visible = 0;
+  allRows.forEach(row => {
+    const matchCat    = !activeCat || row.dataset.cat === activeCat;
+    const matchSearch = !searchTerm ||
+      row.dataset.nombre.includes(searchTerm) ||
+      row.dataset.codigo.toLowerCase().includes(searchTerm) ||
+      row.dataset.desc.includes(searchTerm);
+
+    if (matchCat && matchSearch) {
+      row.classList.remove('d-none');
+      visible++;
+    } else {
+      row.classList.add('d-none');
+    }
+  });
+
+  document.getElementById('visibleCount').textContent = visible;
+  currentPage = 1;
+  renderPagination();
+}
+
+// ── Paginación ────────────────────────────────────────────────
+function renderPagination() {
+  const visibleRows = allRows.filter(r => !r.classList.contains('d-none'));
+  const totalPages  = Math.ceil(visibleRows.length / PAGE_SIZE) || 1;
+  if (currentPage > totalPages) currentPage = totalPages;
+
+  document.getElementById('currentPage').textContent = currentPage;
+  document.getElementById('totalPages').textContent  = totalPages;
+
+  // Mostrar solo filas de la página actual
+  visibleRows.forEach((row, i) => {
+    const inPage = i >= (currentPage - 1) * PAGE_SIZE && i < currentPage * PAGE_SIZE;
+    row.style.display = inPage ? '' : 'none';
+  });
+
+  // Botones de paginación
+  const container = document.getElementById('paginationContainer');
+  container.innerHTML = '';
+
+  const addBtn = (label, page, isActive) => {
+    const btn = document.createElement('button');
+    btn.className = 'page-btn' + (isActive ? ' active' : '');
+    btn.textContent = label;
+    btn.onclick = () => { currentPage = page; renderPagination(); };
+    container.appendChild(btn);
+  };
+
+  addBtn('‹', Math.max(1, currentPage - 1), false);
+
+  let start = Math.max(1, currentPage - 2);
+  let end   = Math.min(totalPages, start + 4);
+  start = Math.max(1, end - 4);
+
+  for (let p = start; p <= end; p++) {
+    addBtn(p, p, p === currentPage);
+  }
+
+  addBtn('›', Math.min(totalPages, currentPage + 1), false);
+}
+
+// ── Ordenamiento local (visual, sin llamar al servidor) ────────
+// Para el ordenamiento real con métricas, usar el modal de Ordenamiento.
+let sortDir = {};
+
+function sortByCol(col) {
+  sortDir[col] = !sortDir[col];   // alternar ASC/DESC
+  const asc    = sortDir[col];
+
+  allRows.sort((a, b) => {
+    let va = a.dataset[col] || '';
+    let vb = b.dataset[col] || '';
+    // Intentar comparar como número
+    const na = parseFloat(va), nb = parseFloat(vb);
+    if (!isNaN(na) && !isNaN(nb)) return asc ? na - nb : nb - na;
+    return asc ? va.localeCompare(vb) : vb.localeCompare(va);
+  });
+
+  const tbody = document.getElementById('tableBody');
+  allRows.forEach(r => tbody.appendChild(r));
+  currentPage = 1;
+  renderPagination();
+}
+</script>
+{% endblock %}
