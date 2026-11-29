@@ -1,21 +1,93 @@
-MIT License
+Copyright (c) 2026 Chevesade (github.com/ChevesadeO)
+Todos los derechos reservados. / All rights reserved.
 
-Copyright (c) 2026 Chevesade Ornano
+================================================================================
+LICENCIA DE VISUALIZACIÓN — USO NO AUTORIZADO PROHIBIDO
+================================================================================
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Este repositorio, incluyendo su código fuente, diseño, documentación, imágenes,
+recursos gráficos y cualquier otro material (en adelante, "el Software"), es
+propiedad exclusiva de su autora y está protegido por las leyes de derechos de
+autor de la República de Panamá y los tratados internacionales aplicables.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. PERMISOS
+   Se permite únicamente:
+   a) Ver y leer el Software a través de GitHub.
+   b) Hacer "fork" del repositorio dentro de GitHub, solo en la medida en que lo
+      exigen los Términos de Servicio de GitHub, y sin ningún otro uso.
+   c) Evaluar el Software con fines de reclutamiento, revisión académica o
+      valoración profesional del trabajo de la autora.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. PROHIBICIONES
+   Sin autorización previa y por escrito de la autora, queda prohibido:
+   a) Copiar, reproducir o descargar el Software para usarlo, total o
+      parcialmente.
+   b) Modificar, adaptar, traducir o crear obras derivadas.
+   c) Distribuir, publicar, sublicenciar, vender o alquilar el Software.
+   d) Usar el Software, total o parcialmente, en proyectos personales,
+      académicos, comerciales o de clientes.
+   e) Presentar el Software, o partes de él, como trabajo propio.
+   f) Usar el Software para entrenar, ajustar o alimentar modelos de
+      inteligencia artificial o aprendizaje automático.
+   g) Eliminar o alterar este aviso de derechos de autor.
+
+3. COMPONENTES DE TERCEROS
+   Las bibliotecas, frameworks y recursos de terceros incluidos en el Software
+   conservan sus propias licencias. Esta licencia aplica solo al trabajo
+   original de la autora.
+
+4. SIN GARANTÍA
+   EL SOFTWARE SE PROPORCIONA "TAL CUAL", SIN GARANTÍA DE NINGÚN TIPO, EXPRESA
+   O IMPLÍCITA. EN NINGÚN CASO LA AUTORA SERÁ RESPONSABLE DE DAÑOS O PERJUICIOS
+   DERIVADOS DEL USO O LA IMPOSIBILIDAD DE USO DEL SOFTWARE.
+
+5. SOLICITUD DE PERMISOS
+   Para solicitar permisos de uso, colaboración o licenciamiento, contacta a la
+   autora a través de su perfil de GitHub: https://github.com/ChevesadeO
+
+================================================================================
+VIEW-ONLY LICENSE — UNAUTHORIZED USE PROHIBITED (English version)
+================================================================================
+
+This repository, including its source code, design, documentation, images,
+graphic assets and any other material (the "Software"), is the exclusive
+property of its author and is protected by the copyright laws of the Republic
+of Panama and applicable international treaties.
+
+1. PERMISSIONS
+   You may only:
+   a) View and read the Software on GitHub.
+   b) Fork the repository within GitHub, solely to the extent required by
+      GitHub's Terms of Service, and for no other use.
+   c) Evaluate the Software for recruitment, academic review or professional
+      assessment of the author's work.
+
+2. RESTRICTIONS
+   Without the author's prior written permission, you may not:
+   a) Copy, reproduce or download the Software in order to use it, in whole or
+      in part.
+   b) Modify, adapt, translate or create derivative works.
+   c) Distribute, publish, sublicense, sell or rent the Software.
+   d) Use the Software, in whole or in part, in personal, academic, commercial
+      or client projects.
+   e) Present the Software, or any part of it, as your own work.
+   f) Use the Software to train, fine-tune or feed artificial intelligence or
+      machine learning models.
+   g) Remove or alter this copyright notice.
+
+3. THIRD-PARTY COMPONENTS
+   Third-party libraries, frameworks and assets included in the Software
+   remain under their own licenses. This license applies only to the author's
+   original work.
+
+4. NO WARRANTY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DAMAGES ARISING FROM
+   THE USE OF, OR INABILITY TO USE, THE SOFTWARE.
+
+5. PERMISSION REQUESTS
+   To request usage, collaboration or licensing permissions, contact the
+   author through her GitHub profile: https://github.com/ChevesadeO
+
+If the Spanish and English versions differ, the Spanish version prevails.
+En caso de discrepancia entre ambas versiones, prevalece la versión en español.
